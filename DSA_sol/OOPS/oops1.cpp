@@ -14,6 +14,15 @@ public:
     string dept;
     string subject;
 
+    //contributer 
+
+     teacher(){
+        cout<<"This is teacher account page"<<endl;
+        dept = "Computer Science";//whenever dept use in like(teacher.t1,teacher.t2) if not defined them other any place it gives u value computer science ;
+        
+        
+    }
+
     
     //methods
 

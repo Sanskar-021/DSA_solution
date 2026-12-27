@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CGPA Calculator — Weighted by Credits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>Σ</span>
+        </div>
+        <div>
+          <h1 class="brand-title">CGPA Calculator</h1>
+          <p class="brand-subtitle">Credit-weighted GPA &amp; semester planner</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="control-group">
+          <label for="scaleSelect" class="sr-only">Grading Scale</label>
+          <select id="scaleSelect" class="select-control" title="Choose grading scale">
+            <option value="10">10.0 Scale (CBCS)</option>
+            <option value="4">4.0 Scale (Standard)</option>
+            <option value="5">5.0 Scale</option>
+            <option value="custom">Custom Scale</option>
+          </select>
+        </div>
+
+        <button type="button" id="editScaleBtn" class="btn btn-ghost" title="Customize grade points">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Grade Scale</span>
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-icon" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Switch & Quick Actions -->
+    <div class="toolbar">
+      <div class="segmented" role="tablist" aria-label="Calculation mode">
+        <button type="button" role="tab" id="tabCourses" class="segmented-btn active" aria-selected="true" aria-controls="coursesView">
+          Course by Course
+        </button>
+        <button type="button" role="tab" id="tabSemesters" class="segmented-btn" aria-selected="false" aria-controls="semestersSummaryView">
+          By Semester SGPA
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div id="inputModeWrap" class="segmented segmented-sm" role="group" aria-label="Grade input style">
+          <button type="button" id="gradeLetterBtn" class="segmented-btn active" aria-pressed="true">Letter Grades</button>
+          <button type="button" id="gradePointBtn" class="segmented-btn" aria-pressed="false">Grade Points</button>
+        </div>
+
+        <button type="button" id="loadSampleBtn" class="btn btn-subtle">Sample Data</button>
+        <button type="button" id="resetBtn" class="btn btn-subtle btn-danger-hover">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Layout -->
+    <main class="workspace">
+      <!-- Left: Editable Inputs -->
+      <section class="editor-column">
+        <!-- Course-by-Course View -->
+        <div id="coursesView" role="tabpanel" aria-labelledby="tabCourses">
+          <div id="semestersContainer" class="semesters-list"></div>
+
+          <button type="button" id="addSemesterBtn" class="btn-add-semester">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Another Semester
+          </button>
+        </div>
+
+        <!-- Semester SGPA Summary View -->
+        <div id="semestersSummaryView" role="tabpanel" aria-labelledby="tabSemesters" hidden>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Combine Semester SGPAs</h2>
+                <p class="card-desc">Already know each semester's SGPA and total credits? Enter them below to compute your weighted CGPA.</p>
+              </div>
+              <button type="button" id="addSummaryRowBtn" class="btn btn-primary btn-sm">
+                + Add Semester
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-name">Semester</th>
+                    <th class="col-credits">Total Credits</th>
+                    <th class="col-grade">SGPA <span class="th-hint" id="summaryScaleHint">(0–10)</span></th>
+                    <th class="col-points">Weighted Points</th>
+                    <th class="col-action"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="summaryRowsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formula note -->
+        <p class="formula-footnote">
+          <strong>Formula:</strong>
+          <code>CGPA = Σ (Credit × Grade Point) ÷ Σ Credit</code>
+          &nbsp;·&nbsp; Courses marked as non-graded or with 0 credits are excluded from the weighted average.
+        </p>
+      </section>
+
+      <!-- Right: Live Sticky Summary -->
+      <aside class="summary-column" aria-label="CGPA Summary">
+        <div class="summary-card">
+          <div class="summary-header">
+            <span class="summary-eyebrow">Cumulative GPA</span>
+            <span class="scale-pill" id="scaleBadge">Scale 10.0</span>
+          </div>
+
+          <div class="cgpa-display">
+            <div class="cgpa-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="progress-ring-track" cx="60" cy="60" r="52" />
+                <circle class="progress-ring-fill" id="cgpaRing" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="cgpa-value-center">
+                <span class="cgpa-number" id="cgpaValue">0.00</span>
+                <span class="cgpa-max" id="cgpaMaxLabel">out of 10.0</span>
+              </div>
+            </div>
+            <div class="standing-chip" id="standingLabel">Add courses to start</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Total Credits</span>
+              <span class="stat-value" id="totalCreditsValue">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Grade Points</span>
+              <span class="stat-value" id="totalPointsValue">0.00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" id="countStatLabel">Courses</span>
+              <span class="stat-value" id="totalCountValue">0</span>
+            </div>
+          </div>
+
+          <!-- Per-semester mini breakdown -->
+          <div class="breakdown-section" id="breakdownSection" hidden>
+            <h3 class="section-label">Semester Breakdown</h3>
+            <div id="semesterBreakdownList" class="breakdown-list"></div>
+          </div>
+
+          <!-- Target CGPA Planner -->
+          <details class="planner-box" open>
+            <summary class="planner-summary">
+              <span>Target CGPA Planner</span>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="planner-content">
+              <div class="planner-fields">
+                <div class="field">
+                  <label for="targetCgpaInput">Target CGPA</label>
+                  <input type="number" id="targetCgpaInput" step="0.01" min="0" placeholder="e.g. 8.50" />
+                </div>
+                <div class="field">
+                  <label for="remainingCreditsInput">Remaining Credits</label>
+                  <input type="number" id="remainingCreditsInput" step="0.5" min="0" placeholder="e.g. 24" />
+                </div>
+              </div>
+              <div class="planner-result" id="plannerResult">
+                Enter your goal and upcoming credits to see the required average GPA.
+              </div>
+            </div>
+          </details>
+
+          <!-- Actions -->
+          <div class="summary-actions">
+            <button type="button" id="copySummaryBtn" class="btn btn-primary btn-block">
+              Copy Summary
+            </button>
+            <div class="summary-actions-row">
+              <button type="button" id="exportCsvBtn" class="btn btn-outline">Export CSV</button>
+              <button type="button" id="printBtn" class="btn btn-outline">Print / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Save Status -->
+        <p class="save-status" id="saveStatus">Saved automatically in your browser</p>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Grade Scale Editor Modal -->
+  <dialog id="scaleModal" class="modal" aria-labelledby="scaleModalTitle">
+    <form method="dialog" class="modal-card" id="scaleModalForm">
+      <div class="modal-header">
+        <div>
+          <h2 id="scaleModalTitle" class="modal-title">Grade Point Mapping</h2>
+          <p class="modal-desc">Customize letter grades and points. Changes switch to the Custom Scale and recalculate immediately.</p>
+        </div>
+        <button type="button" id="closeScaleModalBtn" class="btn-row-del" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="max-scale-row">
+          <label for="customMaxInput">Maximum GPA Scale</label>
+          <input type="number" id="customMaxInput" min="1" max="100" step="0.1" value="10" />
+        </div>
+
+        <div class="grade-map-list" id="gradeMapList"></div>
+
+        <button type="button" id="addGradeRowBtn" class="btn btn-subtle btn-sm">+ Add Grade</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="resetScaleDefaultsBtn" class="btn btn-ghost">Restore Selected Preset</button>
+        <div class="modal-footer-right">
+          <button type="button" id="cancelScaleModalBtn" class="btn btn-outline">Cancel</button>
+          <button type="button" id="saveScaleModalBtn" class="btn btn-primary">Apply Scale</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
