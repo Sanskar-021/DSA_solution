@@ -4,16 +4,16 @@
 using namespace std;
 
 void moveZeroes(vector<int>& nums) {
-    int j = 0;
+    int k = 0;
 
     for(int i = 0; i < nums.size(); i++) {
         if(nums[i] != 0) {
-            nums[j] = nums[i];
+            nums[k] = nums[i];
             j++;
         }
     }
 
-    for(int i = j; i < nums.size(); i++) {
+    for(int i = k; i < nums.size(); i++) {
         nums[i] = 0;
     }
 }
