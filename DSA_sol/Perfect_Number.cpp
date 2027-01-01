@@ -7,12 +7,12 @@ public:
 
         int sum = 1;
 
-        for(int i = 2; i <= num/i; i++){
-            if(num % i == 0){
-                sum += i;
+        for(int j = 2; j <= num/i; i++){
+            if(num % j == 0){
+                sum += j;
 
-                if(i != num/i){
-                    sum += num/i;
+                if(j != num/j){
+                    sum += num/j;
                 }
             }
         }
